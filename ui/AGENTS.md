@@ -10,7 +10,7 @@
 └── run-local.bat|sh      init|start|stop
 ```
 
-CI: kattu `NODE_VERSION: '20'` · `ng-build.cjs` drops `--prod`
+CI: kattu `NODE_VERSION: '20'` · `ng-build.cjs` drops `--prod` `--output-path` `--base-href` → `dist/index.html`, base `/audit-manager-ui/`
 local: http://127.0.0.1:4200 · backend `:8081` must be up
 cluster: `helm/auditmanager-ui` · prefix `/audit-manager-ui`
 colors: teal `#0b6a82` · pink `#ff4081` / `#fd518c`
