@@ -26,7 +26,7 @@ goto :help
 :help
 echo Local Kafka stack ^(audit-manager^). Deps in Docker; service on the host.
 echo.
-echo   run-local-stack.bat up       start Kafka :9092 + UI :8092
+echo   run-local-stack.bat up       start Kafka :9092 + WireMock :8082 + UI :8092
 echo   run-local-stack.bat down     stop containers
 echo   run-local-stack.bat wipe     down -v then up
 echo   run-local-stack.bat status
@@ -50,7 +50,7 @@ exit /b 0
 :up
 call :need_docker
 if errorlevel 1 exit /b 1
-echo ==^> kafka + kafka-ui up
+echo ==^> kafka + wiremock + kafka-ui up
 pushd "%COMPOSE_DIR%"
 docker compose up -d --remove-orphans
 set "RC=%ERRORLEVEL%"
@@ -59,6 +59,7 @@ popd
 if not %RC%==0 exit /b %RC%
 echo Kafka     localhost:9092
 echo Kafka UI  http://127.0.0.1:8092
+echo WireMock  http://127.0.0.1:8082/v1/authmanager/authenticate/clientidsecretkey
 echo next: set MOSIP_AUDIT_KAFKA_ENABLED=true
 echo       run-local.bat start
 exit /b 0

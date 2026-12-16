@@ -56,6 +56,20 @@ services:
       retries: 18
       start_period: 40s
 
+  # Local IAM. Committed mappings: 10-year clientidsecretkey JWT + JWKS.
+  wiremock:
+    image: wiremock/wiremock:3.13.2
+    container_name: audit-wiremock
+    ports:
+      - "8082:8080"
+    volumes:
+      - ./wiremock/mappings:/home/wiremock/mappings:ro
+    command:
+      - --port
+      - "8080"
+      - --disable-gzip
+      - --local-response-templating
+
   kafka-ui:
     image: kafbat/kafka-ui:v1.5.1
     container_name: audit-kafka-ui

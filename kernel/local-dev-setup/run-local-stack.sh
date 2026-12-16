@@ -15,7 +15,7 @@ usage() {
   cat <<EOF
 Local Kafka stack (audit-manager). Deps in Docker; service on the host.
 
-  ./run-local-stack.sh up       start Kafka :9092 + UI :8092
+  ./run-local-stack.sh up       start Kafka :9092 + WireMock :8082 + UI :8092
   ./run-local-stack.sh down     stop containers
   ./run-local-stack.sh wipe     down -v then up
   ./run-local-stack.sh status
@@ -35,11 +35,12 @@ need_docker() {
 
 cmd_up() {
   need_docker
-  echo "==> kafka + kafka-ui up"
+  echo "==> kafka + wiremock + kafka-ui up"
   compose up -d --remove-orphans
   compose ps
   echo "Kafka     localhost:9092"
   echo "Kafka UI  http://127.0.0.1:8092"
+  echo "WireMock  http://127.0.0.1:8082/v1/authmanager/authenticate/clientidsecretkey"
   echo "next: MOSIP_AUDIT_KAFKA_ENABLED=true ${SCRIPT_DIR}/run-local.sh start"
 }
 
