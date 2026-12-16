@@ -100,7 +100,7 @@ export class AppComponent implements OnInit, OnDestroy {
       this.authReady = true;
       return;
     }
-    const validate = this.appConfig.apiUrl(cfg.validateToken ?? 'admin/authorize/admin/validateToken');
+    const validate = this.appConfig.apiUrl(cfg.validateToken ?? 'auditmanager/authorize/admin/validateToken');
     this.http.get<ValidateBody>(validate).subscribe({
       next: (body) => {
         const user = body.response;
@@ -180,9 +180,9 @@ export class AppComponent implements OnInit, OnDestroy {
         requesttime: new Date().toISOString(),
         metadata: {},
         request: {
-          clientId: cfg.clientId ?? 'mosip-admin-client',
+          clientId: cfg.clientId ?? 'mosip-audit-client',
           secretKey: cfg.secretKey ?? 'local-secret',
-          appId: cfg.appId ?? 'admin'
+          appId: cfg.appId ?? 'audit'
         }
       })
       .subscribe({

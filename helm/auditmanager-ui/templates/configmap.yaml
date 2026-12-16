@@ -13,7 +13,7 @@ metadata:
 
 data:
   config.json: |-
-    {"baseUrl":"https://{{ tpl .Values.audit.apiHost . }}/v1/", "adminUrl":"/audit-manager-ui/", "primaryLangCode":"eng", "validateToken":"admin/authorize/admin/validateToken", "login":"admin/login/", "logout":"admin/logout/user", "BASE_URL":"https://{{ tpl .Values.audit.apiHost . }}", "AUDIT_URL":"/v1/auditmanager/"}
+    {"baseUrl":"https://{{ tpl .Values.audit.apiHost . }}/v1/", "adminUrl":"/audit-manager-ui/", "primaryLangCode":"eng", "validateToken":"auditmanager/authorize/admin/validateToken", "login":"auditmanager/login/", "logout":"auditmanager/logout/user", "BASE_URL":"https://{{ tpl .Values.audit.apiHost . }}", "AUDIT_URL":"/v1/auditmanager/"}
 
   default.conf: |-
     server {

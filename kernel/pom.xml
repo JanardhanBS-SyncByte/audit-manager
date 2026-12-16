@@ -104,6 +104,7 @@
 		<!-- commons/kernel must be installed locally for these SNAPSHOTs (aligned with bio-utils). -->
 		<kernel.core.version>1.4.1-SNAPSHOT</kernel.core.version>
 		<kernel.auth.adapter.version>1.4.1-SNAPSHOT</kernel.auth.adapter.version>
+		<kernel.authcodeflowproxy.version>1.4.1-SNAPSHOT</kernel.authcodeflowproxy.version>
 		<!-- Sibling API version follows this reactor -->
 		<kernel.audit.api.version>${project.version}</kernel.audit.api.version>
 	</properties>
@@ -149,6 +150,15 @@
 				<groupId>io.mosip.kernel</groupId>
 				<artifactId>kernel-auth-adapter</artifactId>
 				<version>${kernel.auth.adapter.version}</version>
+			</dependency>
+			<!--
+				kernel-authcodeflowproxy-api: Keycloak login / login-redirect / validateToken / logout
+				on this service (not admin-service). License: MPL-2.0.
+			-->
+			<dependency>
+				<groupId>io.mosip.kernel</groupId>
+				<artifactId>kernel-authcodeflowproxy-api</artifactId>
+				<version>${kernel.authcodeflowproxy.version}</version>
 			</dependency>
 			<!--
 				kernel-auditmanager-api: Embeddable audit entity, repository, AuditHandlerImpl, AuditUtils.
