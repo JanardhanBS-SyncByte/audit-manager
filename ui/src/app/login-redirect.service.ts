@@ -4,9 +4,16 @@ import { AppConfigService } from './app-config.service';
 /** Same codes admin-ui treats as "send the browser to Keycloak", plus the cookie-missing codes from the auth-code proxy. */
 const AUTH_ERROR_CODES = ['KER-ATH-007', 'KER-ATH-006', 'KER-ATH-401', 'KER-ACP-001', 'KER-ACP-002'];
 
-export function isAuthError(body: { errors?: { errorCode?: string }[] } | null | undefined): boolean {
-  const code = body?.errors?.[0]?.errorCode;
-  return !!code && AUTH_ERROR_CODES.includes(code);
+export function isAuthError(
+  body: { errors?: { errorCode?: string; message?: string }[] } | null | undefined
+): boolean {
+  const err = body?.errors?.[0];
+  if (!err) {
+    return false;
+  }
+  // Proxy swaps fields: errorCode = "Token is not present in cookies", message = "KER-ACP-002".
+  const fields = [err.errorCode, err.message].filter((v): v is string => !!v);
+  return fields.some((v) => AUTH_ERROR_CODES.includes(v) || AUTH_ERROR_CODES.some((c) => v.includes(c)));
 }
 
 /**
