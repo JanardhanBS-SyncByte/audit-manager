@@ -50,12 +50,7 @@ import org.springframework.context.annotation.FilterType;
 		"io.mosip.kernel.websub.api.config.publisher.WebSubPublisherClientConfig",
 		"io.mosip.kernel.websub.api.config.publisher.RestTemplateHelper",
 		"org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration",
-		"org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
-		"io.mosip.kernel.authcodeflowproxy.api.exception.AuthCodeProxyExceptionHandler",
-		"io.mosip.kernel.authcodeflowproxy.api.controller.LoginController",
-		"io.mosip.kernel.authcodeflowproxy.api.service.impl.LoginServiceImpl",
-		"io.mosip.kernel.authcodeflowproxy.api.config.AuthCodeProxyConfig",
-		"io.mosip.kernel.authcodeflowproxy.api.validator.ValidateTokenUtil"
+		"org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration"
 })
 @ComponentScan(
 		basePackages = {
