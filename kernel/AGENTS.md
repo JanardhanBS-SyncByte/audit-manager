@@ -9,5 +9,5 @@
 ```
 
 `mvn clean install "-Dgpg.skip=true"`
-prereq: `../commons/kernel` → `kernel-core` · `kernel-auth-adapter`
+prereq: `../commons/kernel` → `kernel-core` · `kernel-auth-adapter` · `kernel-authcodeflowproxy-api`
 test: `local-dev-setup/run-local.bat|sh` `init|start|smoke` · Kafka `up` then `MOSIP_AUDIT_KAFKA_ENABLED=true`

@@ -9,5 +9,7 @@
 
 image `audit-manager-ui` · nginx `:8080` · prefix `/audit-manager-ui/`
 ConfigMap → `assets/config.json` (`baseUrl` · `login` · `logout` · `validateToken` · `BASE_URL` · `AUDIT_URL`) + nginx `default.conf`
-admin-service `auth.allowed.urls` must include `https://<audit-ui-host>/audit-manager-ui/`
+kernel-default `auth.allowed.urls` must include `https://${mosip.audit.host}/audit-manager-ui/`
+Keycloak `mosip-audit-client` Valid Redirect URIs: `https://<api-internal>/v1/auditmanager/login-redirect/*`
+secret from config-server override `mosip.audit.client.secret` (not `mosip.admin.client.secret`)
 edit `values.yaml` + templates · no `run-local`

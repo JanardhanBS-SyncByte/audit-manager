@@ -6,6 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 
 /**
  * Runnable Audit Manager Spring Boot application.
@@ -49,13 +50,23 @@ import org.springframework.context.annotation.ComponentScan;
 		"io.mosip.kernel.websub.api.config.publisher.WebSubPublisherClientConfig",
 		"io.mosip.kernel.websub.api.config.publisher.RestTemplateHelper",
 		"org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration",
-		"org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration"
+		"org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration",
+		"io.mosip.kernel.authcodeflowproxy.api.exception.AuthCodeProxyExceptionHandler",
+		"io.mosip.kernel.authcodeflowproxy.api.controller.LoginController",
+		"io.mosip.kernel.authcodeflowproxy.api.service.impl.LoginServiceImpl",
+		"io.mosip.kernel.authcodeflowproxy.api.config.AuthCodeProxyConfig",
+		"io.mosip.kernel.authcodeflowproxy.api.validator.ValidateTokenUtil"
 })
-@ComponentScan(basePackages = {
-		"io.mosip.kernel.auditmanager",
-		"${mosip.auth.adapter.impl.basepackage}",
-		"io.mosip.kernel.core.logger.config"
-})
+@ComponentScan(
+		basePackages = {
+				"io.mosip.kernel.auditmanager",
+				"${mosip.auth.adapter.impl.basepackage}",
+				"io.mosip.kernel.authcodeflowproxy.api",
+				"io.mosip.kernel.core.logger.config"
+		},
+		excludeFilters = @ComponentScan.Filter(
+				type = FilterType.REGEX,
+				pattern = "io\\.mosip\\.kernel\\.auditmanager\\.dto\\.AuthorizedRolesDto"))
 public class AuditManagerBootApplication {
 
 	/**

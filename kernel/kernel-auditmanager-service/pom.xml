@@ -77,6 +77,14 @@
 				</exclusion>
 			</exclusions>
 		</dependency>
+		<!--
+			kernel-authcodeflowproxy-api: GET /login, /login-redirect, /authorize/admin/validateToken,
+			/logout/user on /v1/auditmanager (standalone UI, not admin-service).
+		-->
+		<dependency>
+			<groupId>io.mosip.kernel</groupId>
+			<artifactId>kernel-authcodeflowproxy-api</artifactId>
+		</dependency>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -212,6 +220,7 @@
 					<!-- Fat / adapter jars can embed stale jackson; exclude adapter from test classpath -->
 					<classpathDependencyExcludes>
 						<classpathDependencyExclude>io.mosip.kernel:kernel-auth-adapter</classpathDependencyExclude>
+						<classpathDependencyExclude>io.mosip.kernel:kernel-authcodeflowproxy-api</classpathDependencyExclude>
 					</classpathDependencyExcludes>
 				</configuration>
 			</plugin>

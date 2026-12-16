@@ -76,9 +76,9 @@ export class AppConfigService {
     cfg.baseUrl = baseUrl;
     cfg.primaryLangCode = cfg.primaryLangCode || 'eng';
     cfg.adminUrl = cfg.adminUrl || '/audit-manager-ui/';
-    cfg.validateToken = cfg.validateToken || 'admin/authorize/admin/validateToken';
-    cfg.login = cfg.login || 'admin/login/';
-    cfg.logout = cfg.logout || 'admin/logout/user';
+    cfg.validateToken = cfg.validateToken || 'auditmanager/authorize/admin/validateToken';
+    cfg.login = cfg.login || 'auditmanager/login/';
+    cfg.logout = cfg.logout || 'auditmanager/logout/user';
     return cfg;
   }
 }

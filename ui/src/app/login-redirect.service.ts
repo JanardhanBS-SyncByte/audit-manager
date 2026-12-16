@@ -10,7 +10,7 @@ export function isAuthError(body: { errors?: { errorCode?: string }[] } | null |
 }
 
 /**
- * Keycloak login redirect used by admin-ui: set a UUID `state` cookie, then navigate to
+ * Keycloak login on this service: set a UUID `state` cookie, then navigate to
  * `{baseUrl}{login}` + btoa(returnUrl) + `?state=` + uuid.
  */
 @Injectable({ providedIn: 'root' })
@@ -25,7 +25,7 @@ export class LoginRedirectService {
     }
     const cfg = this.appConfig.getConfig();
     const baseUrl = cfg.baseUrl ?? '';
-    const login = cfg.login ?? 'admin/login/';
+    const login = cfg.login ?? 'auditmanager/login/';
     if (!/^https?:\/\//i.test(baseUrl)) {
       return false;
     }
@@ -39,7 +39,7 @@ export class LoginRedirectService {
   logout(url: string): void {
     const cfg = this.appConfig.getConfig();
     const baseUrl = cfg.baseUrl ?? '';
-    const logout = cfg.logout ?? 'admin/logout/user';
+    const logout = cfg.logout ?? 'auditmanager/logout/user';
     window.location.href = `${baseUrl}${logout}?redirecturi=` + btoa(url);
   }
 }
