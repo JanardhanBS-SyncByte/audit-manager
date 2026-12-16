@@ -17,7 +17,7 @@ function readCookie(name: string): string {
 
 /** Sends the Keycloak session cookie and returns to login on 401, same as admin-ui. */
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.url.includes('assets/config.json')) {
+  if (req.url.includes('assets/config.json') || req.url.includes('assets/config.local.json')) {
     return next(req);
   }
   const xsrf = readCookie('XSRF-TOKEN');

@@ -11,7 +11,7 @@ export function isAuthError(body: { errors?: { errorCode?: string }[] } | null |
 
 /**
  * Keycloak login redirect used by admin-ui: set a UUID `state` cookie, then navigate to
- * `{baseUrl}{login}{base64(returnUrl)}?state={uuid}`.
+ * `{baseUrl}{login}` + btoa(returnUrl) + `?state=` + uuid.
  */
 @Injectable({ providedIn: 'root' })
 export class LoginRedirectService {
@@ -23,20 +23,23 @@ export class LoginRedirectService {
     if (this.sent) {
       return true;
     }
-    const loginUrl = this.appConfig.apiUrl(this.appConfig.getConfig().login ?? 'admin/login/');
-    if (!/^https?:\/\//i.test(loginUrl)) {
+    const cfg = this.appConfig.getConfig();
+    const baseUrl = cfg.baseUrl ?? '';
+    const login = cfg.login ?? 'admin/login/';
+    if (!/^https?:\/\//i.test(baseUrl)) {
       return false;
     }
     this.sent = true;
     const stateParam = crypto.randomUUID();
     document.cookie = `state=${stateParam}; path=/`;
-    window.location.href = `${loginUrl}${btoa(url)}?state=${stateParam}`;
+    window.location.href = `${baseUrl}${login}` + btoa(url) + '?state=' + stateParam;
     return true;
   }
 
   logout(url: string): void {
-    const logoutPath = this.appConfig.getConfig().logout ?? 'admin/logout/user';
-    const logoutUrl = this.appConfig.apiUrl(logoutPath);
-    window.location.href = `${logoutUrl}?redirecturi=${btoa(url)}`;
+    const cfg = this.appConfig.getConfig();
+    const baseUrl = cfg.baseUrl ?? '';
+    const logout = cfg.logout ?? 'admin/logout/user';
+    window.location.href = `${baseUrl}${logout}?redirecturi=` + btoa(url);
   }
 }
