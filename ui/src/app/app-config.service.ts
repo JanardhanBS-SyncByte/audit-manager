@@ -25,20 +25,43 @@ export class AppConfigService {
   constructor(private http: HttpClient) {}
 
   async loadAppConfig(): Promise<void> {
-    this.appConfig = this.normalize(
-      await firstValueFrom(this.http.get<AppConfig>('./assets/config.json'))
-    );
+    const local = isLocalHost();
+    const path = local ? './assets/config.local.json' : './assets/config.json';
+    try {
+      this.appConfig = this.normalize(await firstValueFrom(this.http.get<AppConfig>(path)));
+    } catch {
+      this.appConfig = this.normalize(
+        await firstValueFrom(this.http.get<AppConfig>('./assets/config.json'))
+      );
+    }
+    if (!local) {
+      this.appConfig.localLogin = false;
+    }
   }
 
   getConfig(): AppConfig {
     return this.appConfig;
   }
 
-  /** Absolute URL on the MOSIP API host, e.g. `https://api-internal.../v1/admin/login/`. */
+  /** Same join as admin-ui: `{baseUrl}{path}` with `baseUrl` already slash-terminated. */
   apiUrl(path: string): string {
     const base = this.appConfig.baseUrl ?? '';
     const suffix = path.startsWith('/') ? path.slice(1) : path;
     return `${base}${suffix}`;
+  }
+
+  /** Audit REST root on the MOSIP API host, e.g. `https://api-internal.../v1/auditmanager`. */
+  auditApiBase(): string {
+    const host = (this.appConfig.BASE_URL ?? '').replace(/\/$/, '');
+    const path = (this.appConfig.AUDIT_URL ?? '/v1/auditmanager/').replace(/\/$/, '');
+    if (host) {
+      return `${host}${path.startsWith('/') ? path : `/${path}`}`;
+    }
+    const base = (this.appConfig.baseUrl ?? '').replace(/\/$/, '');
+    if (/^https?:\/\//i.test(base)) {
+      return `${base}/auditmanager`;
+    }
+    return '/v1/auditmanager';
   }
 
   private normalize(cfg: AppConfig): AppConfig {
@@ -52,9 +75,15 @@ export class AppConfigService {
     }
     cfg.baseUrl = baseUrl;
     cfg.primaryLangCode = cfg.primaryLangCode || 'eng';
+    cfg.adminUrl = cfg.adminUrl || '/audit-manager-ui/';
     cfg.validateToken = cfg.validateToken || 'admin/authorize/admin/validateToken';
     cfg.login = cfg.login || 'admin/login/';
     cfg.logout = cfg.logout || 'admin/logout/user';
     return cfg;
   }
+}
+
+function isLocalHost(): boolean {
+  const host = window.location.hostname;
+  return host === 'localhost' || host === '127.0.0.1';
 }

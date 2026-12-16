@@ -375,6 +375,8 @@ metrics:
     #     labels:
     #       severity: error
     rules: []
+## Internal API host used as admin-ui `baseUrl` (`https://<apiHost>/v1/`).
+## CAUTION: Keycloak login goes to this host, not the UI host.
 audit:
   apiHost: api-internal.sandbox.xyz.net
 istio:

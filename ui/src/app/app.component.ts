@@ -90,9 +90,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const cfg = this.appConfig.getConfig();
-    const host = (cfg.BASE_URL ?? '').replace(/\/$/, '');
-    const path = (cfg.AUDIT_URL ?? '/v1/auditmanager/').replace(/\/$/, '');
-    this.apiBase = `${host}${path}` || '/v1/auditmanager';
+    this.apiBase = this.appConfig.auditApiBase();
     if (cfg.localLogin) {
       this.loginLocal();
       return;
@@ -127,7 +125,7 @@ export class AppComponent implements OnInit, OnDestroy {
         }
       },
       error: (err) => {
-        if (err.status === 401 || err.status === 403 || err.status === 404) {
+        if (err.status === 401) {
           this.login();
           this.authReady = true;
           return;
