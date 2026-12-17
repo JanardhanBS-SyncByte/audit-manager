@@ -160,7 +160,32 @@ button.nav {
   margin: 0;
 }
 .kbd-hint {
+  position: relative;
   font-size: 11px;
+  cursor: help;
+  border-bottom: 1px dotted currentColor;
+}
+.kbd-help {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  inset-inline-start: 0;
+  z-index: 30;
+  width: min(360px, 80vw);
+  padding: 10px 12px;
+  background: #1c2b32;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  text-align: start;
+  text-transform: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.kbd-hint:hover .kbd-help,
+.kbd-hint:focus .kbd-help,
+.kbd-hint:focus-within .kbd-help {
+  display: block;
 }
 .card {
   background: var(--card);

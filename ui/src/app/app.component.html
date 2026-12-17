@@ -24,7 +24,9 @@
   <div class="loading-mask" *ngIf="loading" aria-live="polite">{{ t('loading') }}</div>
   <div class="heading-row">
     <h1 class="heading">{{ t('explorer') }}</h1>
-    <span class="kbd-hint muted">{{ t('keyboardHint') }}</span>
+    <span class="kbd-hint muted" tabindex="0">{{ t('keyboardHint') }}
+      <span class="kbd-help">{{ t('keyboardHelp') }}</span>
+    </span>
     <span class="spacer"></span>
     <label class="tool-mini">{{ t('language') }}
       <select [(ngModel)]="lang" (ngModelChange)="setLang($event)">

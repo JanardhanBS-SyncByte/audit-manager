@@ -966,8 +966,14 @@ export class AppComponent implements OnInit, OnDestroy {
     } else if (ev.key === 'k' || ev.key === 'ArrowUp') {
       ev.preventDefault();
       this.moveRow(-1);
-    } else if (ev.key === 'Enter' && this.selected) {
+    } else if (ev.key === 'Enter') {
       ev.preventDefault();
+      if (this.selected) {
+        return;
+      }
+      if (this.events.length) {
+        this.selectEvent(this.events[0]);
+      }
     }
   }
 

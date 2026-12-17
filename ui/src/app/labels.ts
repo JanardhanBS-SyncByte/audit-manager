@@ -102,6 +102,14 @@ const ENG: Record<string, string> = {
   allTypes: 'All types',
   allApps: 'All applications',
   keyboardHint: 'j/k rows · Enter open · Esc close · / search',
+  keyboardHelp:
+    'Keyboard shortcuts — click the page first, not an input.\n\n' +
+    'j or ↓     Next row in the table and open its detail\n' +
+    'k or ↑     Previous row and open its detail\n' +
+    'Enter      Open the selected row (or the first row)\n' +
+    'Esc        Close the event drawer, or Columns / Export\n' +
+    '/          Jump to Search to type a user, app, host, or log id\n\n' +
+    'Keys are ignored while you type in a field. On a phone, tap a row instead.',
   any: 'Any'
 };
 
@@ -208,6 +216,14 @@ const ARA: Record<string, string> = {
   allTypes: 'كل الأنواع',
   allApps: 'كل التطبيقات',
   keyboardHint: 'j/k صفوف · Enter فتح · Esc إغلاق · / بحث',
+  keyboardHelp:
+    'اختصارات لوحة المفاتيح — انقر الصفحة أولاً وليس حقلاً.\n\n' +
+    'j أو ↓     الصف التالي وفتح التفاصيل\n' +
+    'k أو ↑     الصف السابق وفتح التفاصيل\n' +
+    'Enter      فتح الصف المحدد (أو الأول)\n' +
+    'Esc        إغلاق الدرج أو القوائم\n' +
+    '/          الانتقال إلى البحث\n\n' +
+    'لا تعمل أثناء الكتابة في حقل. على الهاتف اضغط على صف.',
   any: 'الكل'
 };
 
@@ -314,6 +330,14 @@ const FRA: Record<string, string> = {
   allTypes: 'Tous les types',
   allApps: 'Toutes les applications',
   keyboardHint: 'j/k lignes · Entrée ouvrir · Échap fermer · / recherche',
+  keyboardHelp:
+    'Raccourcis clavier — cliquez d’abord la page, pas un champ.\n\n' +
+    'j ou ↓     Ligne suivante et ouvrir le détail\n' +
+    'k ou ↑     Ligne précédente et ouvrir le détail\n' +
+    'Entrée     Ouvrir la ligne sélectionnée (ou la première)\n' +
+    'Échap      Fermer le panneau, ou Colonnes / Exporter\n' +
+    '/          Aller à la recherche\n\n' +
+    'Ignorés pendant la saisie. Sur téléphone, touchez une ligne.',
   any: 'Tous'
 };
 
