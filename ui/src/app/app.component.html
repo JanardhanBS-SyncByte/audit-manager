@@ -242,30 +242,44 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let e of events" (click)="selected = e" [class.selected]="selected?.logId === e.logId">
+          <tr *ngFor="let e of events" (click)="selectEvent(e)" [class.selected]="selected?.logId === e.logId">
             <td>{{ formatTime(e.logDtimes) }}</td>
             <td>{{ e.eventType }}</td>
             <td>{{ e.eventName }}</td>
             <td>{{ e.applicationName || e.applicationId }}</td>
             <td>{{ e.moduleName }}</td>
-            <td>{{ e.sessionUserId }}</td>
+            <td>{{ userLabel(e) }}</td>
             <td>{{ e.description }}</td>
           </tr>
         </tbody>
       </table>
       <p class="muted" *ngIf="!events.length">{{ q.trim() ? 'No matching events.' : 'No events. POST /v1/auditmanager/audits then Apply.' }}</p>
     </div>
-    <aside class="detail" *ngIf="selected">
-      <h2>Event {{ selected.logId }}</h2>
+    <aside class="detail" id="event-detail" *ngIf="selected">
+      <div class="heading-row">
+        <h2>Event detail</h2>
+        <span class="spacer"></span>
+        <button class="btn-outline small" type="button" (click)="selected = null">Close</button>
+      </div>
       <dl>
-        <dt>Time</dt><dd>{{ formatTime(selected.logDtimes) }}</dd>
-        <dt>Type</dt><dd>{{ selected.eventType }} · {{ selected.eventName }}</dd>
-        <dt>App</dt><dd>{{ selected.applicationName || selected.applicationId }}</dd>
-        <dt>Module</dt><dd>{{ selected.moduleName }}</dd>
-        <dt>User</dt><dd>{{ selected.sessionUserId }}</dd>
-        <dt>Host</dt><dd>{{ selected.hostName }}</dd>
-        <dt>Created by</dt><dd>{{ selected.createdBy }}</dd>
-        <dt>Description</dt><dd>{{ selected.description }}</dd>
+        <dt>log_id</dt><dd class="mono">{{ display(selected.logId) }}</dd>
+        <dt>log_dtimes</dt><dd>{{ formatTime(selected.logDtimes) || '—' }}</dd>
+        <dt>action_dtimes</dt><dd>{{ formatTime(selected.actionDtimes) || '—' }}</dd>
+        <dt>log_desc</dt><dd class="wrap">{{ display(selected.description) }}</dd>
+        <dt>event_id</dt><dd>{{ display(selected.eventId) }}</dd>
+        <dt>event_type</dt><dd>{{ display(selected.eventType) }}</dd>
+        <dt>event_name</dt><dd>{{ display(selected.eventName) }}</dd>
+        <dt>host_name</dt><dd>{{ display(selected.hostName) }}</dd>
+        <dt>host_ip</dt><dd>{{ display(selected.hostIp) }}</dd>
+        <dt>session_user_id</dt><dd>{{ display(selected.sessionUserId) }}</dd>
+        <dt>session_user_name</dt><dd>{{ display(selected.sessionUserName) }}</dd>
+        <dt>app_id</dt><dd>{{ display(selected.applicationId) }}</dd>
+        <dt>app_name</dt><dd>{{ display(selected.applicationName) }}</dd>
+        <dt>module_id</dt><dd>{{ display(selected.moduleId) }}</dd>
+        <dt>module_name</dt><dd>{{ display(selected.moduleName) }}</dd>
+        <dt>ref_id</dt><dd>{{ display(selected.refId) }}</dd>
+        <dt>ref_id_type</dt><dd>{{ display(selected.refIdType) }}</dd>
+        <dt>cr_by</dt><dd>{{ display(selected.createdBy) }}</dd>
       </dl>
     </aside>
   </section>

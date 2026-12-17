@@ -424,10 +424,18 @@ tbody tr:hover {
 }
 dl {
   display: grid;
-  grid-template-columns: 120px 1fr;
-  gap: 6px 12px;
+  grid-template-columns: 160px 1fr;
+  gap: 8px 16px;
   margin: 0;
   font-size: 13px;
+}
+dd.mono {
+  font-family: ui-monospace, Consolas, monospace;
+  word-break: break-all;
+}
+dd.wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 dt {
   color: #6b7c86;
