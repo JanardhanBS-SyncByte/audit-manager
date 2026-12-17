@@ -12,8 +12,8 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.HttpStatus;
 
@@ -23,6 +23,7 @@ import io.mosip.kernel.auditmanager.dto.AuditStatsDto;
 import io.mosip.kernel.auditmanager.dto.AuditViewDto;
 import io.mosip.kernel.auditmanager.entity.Audit;
 import io.mosip.kernel.auditmanager.repository.AuditRepository;
+import io.mosip.kernel.auditmanager.util.AuditSearchText;
 
 /**
  * Read-side queries for the Angular dashboard: paged search and volume stats.
@@ -57,9 +58,9 @@ public class AuditSearchService {
 		Range range = requireRange(from, to);
 		int safePage = Math.max(page, 0);
 		int safeSize = size < 1 ? 50 : Math.min(size, 200);
-		PageRequest pageable = PageRequest.of(safePage, safeSize);
-		Page<Audit> result = auditRepository.searchPage(range.from, range.to, blankToNull(eventType),
-				blankToNull(applicationId), toLike(q), pageable);
+		PageRequest pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.DESC, "createdAt"));
+		Page<Audit> result = auditRepository.searchPage(range.from, range.to, AuditSearchText.exact(eventType),
+				AuditSearchText.exact(applicationId), AuditSearchText.likeContains(q), pageable);
 		List<AuditViewDto> events = new ArrayList<>();
 		for (Audit audit : result.getContent()) {
 			events.add(toView(audit));
@@ -108,28 +109,6 @@ public class AuditSearchService {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "time window must be 31 days or less");
 		}
 		return new Range(from, to);
-	}
-
-	private static String blankToNull(String value) {
-		return StringUtils.hasText(value) ? value.trim() : null;
-	}
-
-	/**
-	 * Lowercase {@code %term%} for JPQL {@code like}, or {@code null}. Strips
-	 * {@code %} and {@code _} so the caller cannot inject wildcards.
-	 *
-	 * @param q raw search box text
-	 * @return like pattern or {@code null}
-	 */
-	private static String toLike(String q) {
-		if (!StringUtils.hasText(q)) {
-			return null;
-		}
-		String term = q.trim().replace("%", "").replace("_", "");
-		if (term.length() > 64) {
-			term = term.substring(0, 64);
-		}
-		return term.isEmpty() ? null : "%" + term.toLowerCase() + "%";
 	}
 
 	/**

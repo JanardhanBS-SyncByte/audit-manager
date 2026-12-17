@@ -66,7 +66,7 @@ public class AuditSearchServiceTest {
 
 	@Test
 	public void searchByEventType() {
-		when(auditRepository.searchPage(eq(from), eq(to), eq("USER"), isNull(), isNull(), any(Pageable.class)))
+		when(auditRepository.searchPage(eq(from), eq(to), eq("user"), isNull(), isNull(), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(audit)));
 		assertEquals(1, searchService.search(from, to, " USER ", null, null, 0, 10).getEvents().size());
 	}
@@ -88,10 +88,17 @@ public class AuditSearchServiceTest {
 	}
 
 	@Test
-	public void searchStripsLikeWildcards() {
-		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), eq("%kafka%"), any(Pageable.class)))
+	public void searchEscapesLikeWildcards() {
+		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), eq("%!%kafka!_%"), any(Pageable.class)))
 				.thenReturn(new PageImpl<>(List.of(audit)));
 		assertEquals(1, searchService.search(from, to, null, null, "%kafka_", 0, 10).getEvents().size());
+	}
+
+	@Test
+	public void searchKeepsUnicodeLetters() {
+		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), eq("%مرحبا%"), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(audit)));
+		assertEquals(1, searchService.search(from, to, null, null, "مرحبا", 0, 10).getEvents().size());
 	}
 
 	@Test
