@@ -7,6 +7,14 @@ body {
   color: #222;
   -ms-overflow-style: none;
 }
+body.theme-dark {
+  background: #152026;
+  color: #e8eef0;
+}
+html[dir='rtl'] body,
+body.rtl {
+  font-family: "Noto Sans Arabic", Roboto, "Helvetica Neue", sans-serif;
+}
 * {
   box-sizing: border-box;
 }

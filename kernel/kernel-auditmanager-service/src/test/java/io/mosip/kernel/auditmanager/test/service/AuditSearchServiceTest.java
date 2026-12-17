@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -154,6 +155,23 @@ public class AuditSearchServiceTest {
 	@Test(expected = ResponseStatusException.class)
 	public void windowOver31DaysRejected() {
 		searchService.search(from, from.plusDays(32), null, null, null, 0, 10);
+	}
+
+	@Test
+	public void getByLogId() {
+		when(auditRepository.findById("id-1")).thenReturn(Optional.of(audit));
+		assertEquals("id-1", searchService.get("id-1").getLogId());
+	}
+
+	@Test(expected = ResponseStatusException.class)
+	public void getMissingRejected() {
+		when(auditRepository.findById("missing")).thenReturn(Optional.empty());
+		searchService.get("missing");
+	}
+
+	@Test(expected = ResponseStatusException.class)
+	public void getBlankRejected() {
+		searchService.get("  ");
 	}
 
 	@Test

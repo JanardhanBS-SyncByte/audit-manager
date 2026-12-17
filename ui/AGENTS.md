@@ -2,7 +2,7 @@
 
 ```
 .
-├── src/app/              app.component · app-config init · Keycloak login redirect
+├── src/app/              explorer · i18n eng/ara/fra · RTL (html dir + logical CSS; ara/heb/urd/fas) · Keycloak login
 ├── src/assets/           config.json (cluster Keycloak) · config.local.json (ng serve WireMock) · logos
 ├── proxy.conf.json       /v1/auditmanager → :8081 · /v1/authmanager → :8082
 ├── default.conf          nginx /audit-manager-ui · :8080

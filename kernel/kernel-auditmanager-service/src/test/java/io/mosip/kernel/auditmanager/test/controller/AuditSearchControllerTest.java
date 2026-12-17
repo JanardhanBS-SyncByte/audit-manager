@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import io.mosip.auditmanager.test.AuditManagerTestBootApplication;
 import io.mosip.kernel.auditmanager.dto.AuditSearchResponseDto;
 import io.mosip.kernel.auditmanager.dto.AuditStatsDto;
+import io.mosip.kernel.auditmanager.dto.AuditViewDto;
 import io.mosip.kernel.auditmanager.repository.AuditRepository;
 import io.mosip.kernel.auditmanager.service.AuditSearchService;
 import io.mosip.kernel.auditmanager.service.impl.AuditManagerServiceImpl;
@@ -82,5 +83,15 @@ public class AuditSearchControllerTest {
 		mockMvc.perform(get("/audits/search").param("from", "2026-12-01T00:00:00").param("to", "2026-12-02T00:00:00")
 				.param("q", "kafka").param("size", "25"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.response.total").value(3));
+	}
+
+	@WithUserDetails("reg-processor")
+	@Test
+	public void getByLogId() throws Exception {
+		AuditViewDto dto = new AuditViewDto();
+		dto.setLogId("id-1");
+		when(searchService.get("id-1")).thenReturn(dto);
+		mockMvc.perform(get("/audits/id-1")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.response.logId").value("id-1"));
 	}
 }

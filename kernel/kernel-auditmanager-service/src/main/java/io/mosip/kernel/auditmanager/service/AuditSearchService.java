@@ -94,6 +94,21 @@ public class AuditSearchService {
 	}
 
 	/**
+	 * One row by {@code log_id} for dashboard deep-link {@code ?logId=}.
+	 *
+	 * @param logId primary key
+	 * @return view DTO
+	 * @throws ResponseStatusException 400 when blank, 404 when missing
+	 */
+	public AuditViewDto get(String logId) {
+		if (logId == null || logId.isBlank()) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "logId is required");
+		}
+		return auditRepository.findById(logId.trim()).map(AuditSearchService::toView)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "audit not found"));
+	}
+
+	/**
 	 * Rejects missing/inverted ranges and windows longer than 31 days.
 	 *
 	 * @param from lower bound

@@ -20,16 +20,17 @@ import jakarta.persistence.criteria.Root;
  */
 public final class AuditSearchSpec {
 
-	private static final List<String> LIKE_FIELDS = List.of("eventId", "eventName", "eventType", "applicationId",
+	private static final List<String> LIKE_FIELDS = List.of("uuid", "eventId", "eventName", "eventType", "applicationId",
 			"applicationName", "moduleName", "moduleId", "sessionUserId", "sessionUserName", "createdBy", "hostName",
-			"description");
+			"hostIp", "id", "idType", "description");
 
 	private AuditSearchSpec() {
 	}
 
 	/**
 	 * {@code log_dtimes} in {@code [from, to]}, optional exact type/app, optional
-	 * {@code LIKE} pattern {@code q} (already escaped; {@link AuditSearchText#LIKE_ESCAPE}).
+	 * {@code LIKE} pattern {@code q} on log id, names, type, app, module, user, host, ref, description
+	 * (already escaped; {@link AuditSearchText#LIKE_ESCAPE}).
 	 *
 	 * @param from          inclusive lower bound
 	 * @param to            inclusive upper bound
