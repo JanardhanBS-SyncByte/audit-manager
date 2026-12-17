@@ -14,15 +14,21 @@ interface CountItem {
 interface AuditEvent {
   logId: string;
   logDtimes: string | number[];
+  actionDtimes?: string | number[];
   eventId: string;
   eventName: string;
   eventType: string;
   applicationId: string;
   applicationName: string;
+  moduleId?: string;
   moduleName: string;
   sessionUserId: string;
+  sessionUserName?: string;
   description: string;
   hostName: string;
+  hostIp?: string;
+  refId?: string;
+  refIdType?: string;
   createdBy: string;
 }
 
@@ -270,6 +276,15 @@ export class AppComponent implements OnInit, OnDestroy {
   onSizeChange(): void {
     this.page = 0;
     this.refresh();
+  }
+
+  selectEvent(event: AuditEvent): void {
+    this.selected = event;
+    setTimeout(() => document.getElementById('event-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  }
+
+  display(value: string | undefined | null): string {
+    return value == null || String(value).trim() === '' ? '—' : String(value);
   }
 
   filterType(name: string): void {

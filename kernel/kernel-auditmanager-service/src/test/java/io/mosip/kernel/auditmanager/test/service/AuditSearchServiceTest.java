@@ -51,6 +51,13 @@ public class AuditSearchServiceTest {
 		audit.setEventType("USER");
 		audit.setApplicationId("prereg");
 		audit.setApplicationName("Pre-Registration");
+		audit.setActionTimeStamp(from.plusHours(1));
+		audit.setHostName("host");
+		audit.setHostIp("127.0.0.1");
+		audit.setSessionUserId("user-1");
+		audit.setId("REGISTRATION_ID");
+		audit.setIdType("REGISTRATION_ID");
+		audit.setCreatedBy("SYSTEM");
 	}
 
 	@Test
@@ -62,6 +69,8 @@ public class AuditSearchServiceTest {
 		assertEquals(0, result.getPage());
 		assertEquals(50, result.getSize());
 		assertEquals("id-1", result.getEvents().get(0).getLogId());
+		assertEquals("REGISTRATION_ID", result.getEvents().get(0).getRefId());
+		assertEquals("127.0.0.1", result.getEvents().get(0).getHostIp());
 	}
 
 	@Test

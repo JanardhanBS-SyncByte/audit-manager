@@ -150,10 +150,11 @@ public class AuditSearchService {
 	 * @return view row
 	 */
 	private static AuditViewDto toView(Audit audit) {
-		return new AuditViewDto(audit.getUuid(), audit.getCreatedAt(), audit.getEventId(), audit.getEventName(),
-				audit.getEventType(), audit.getApplicationId(), audit.getApplicationName(), audit.getModuleId(),
-				audit.getModuleName(), audit.getSessionUserId(), audit.getSessionUserName(), audit.getHostName(),
-				audit.getHostIp(), audit.getId(), audit.getIdType(), audit.getDescription(), audit.getCreatedBy());
+		return new AuditViewDto(audit.getUuid(), audit.getCreatedAt(), audit.getActionTimeStamp(), audit.getEventId(),
+				audit.getEventName(), audit.getEventType(), audit.getApplicationId(), audit.getApplicationName(),
+				audit.getModuleId(), audit.getModuleName(), audit.getSessionUserId(), audit.getSessionUserName(),
+				audit.getHostName(), audit.getHostIp(), audit.getId(), audit.getIdType(), audit.getDescription(),
+				audit.getCreatedBy());
 	}
 
 	/**

@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * One event row returned by {@code GET /audits/search}.
+ * Full {@code audit.app_audit_log} row for {@code GET /audits/search} (click-through detail).
  */
 @Data
 @NoArgsConstructor
@@ -17,8 +17,11 @@ public class AuditViewDto {
 	/** {@code log_id}. */
 	private String logId;
 
-	/** {@code log_dtimes} (insert time used for search). */
+	/** {@code log_dtimes}. */
 	private LocalDateTime logDtimes;
+
+	/** {@code action_dtimes}. */
+	private LocalDateTime actionDtimes;
 
 	/** {@code event_id}. */
 	private String eventId;
