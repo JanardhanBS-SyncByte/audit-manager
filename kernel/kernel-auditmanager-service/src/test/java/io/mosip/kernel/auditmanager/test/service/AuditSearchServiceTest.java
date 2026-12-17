@@ -7,6 +7,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.when;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -155,6 +157,42 @@ public class AuditSearchServiceTest {
 	@Test(expected = ResponseStatusException.class)
 	public void windowOver31DaysRejected() {
 		searchService.search(from, from.plusDays(32), null, null, null, 0, 10);
+	}
+
+	@Test
+	public void exportCsvContainsLogId() throws Exception {
+		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), isNull(), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(audit)));
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		searchService.export(out, "csv", from, to, null, null, null);
+		String body = out.toString(StandardCharsets.UTF_8);
+		assertTrue(body.contains("log_id"));
+		assertTrue(body.contains("id-1"));
+	}
+
+	@Test
+	public void exportJsonContainsLogId() throws Exception {
+		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), isNull(), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(audit)));
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		searchService.export(out, "json", from, to, null, null, null);
+		String body = out.toString(StandardCharsets.UTF_8);
+		assertTrue(body.startsWith("["));
+		assertTrue(body.contains("id-1"));
+	}
+
+	@Test
+	public void exportTxtContainsLogId() throws Exception {
+		when(auditRepository.searchPage(eq(from), eq(to), isNull(), isNull(), isNull(), any(Pageable.class)))
+				.thenReturn(new PageImpl<>(List.of(audit)));
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		searchService.export(out, "text", from, to, null, null, null);
+		assertTrue(out.toString(StandardCharsets.UTF_8).contains("id-1"));
+	}
+
+	@Test(expected = ResponseStatusException.class)
+	public void exportPdfRejected() throws Exception {
+		searchService.export(new ByteArrayOutputStream(), "pdf", from, to, null, null, null);
 	}
 
 	@Test

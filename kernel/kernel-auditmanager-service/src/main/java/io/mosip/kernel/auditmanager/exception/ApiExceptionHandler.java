@@ -14,6 +14,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -87,6 +88,25 @@ public class ApiExceptionHandler {
 		responseWrapper.getErrors().add(error);
 		ExceptionUtils.logRootCause(e);
 		return new ResponseEntity<>(responseWrapper, HttpStatus.OK);
+	}
+
+	/**
+	 * Preserves {@link ResponseStatusException} HTTP status (export format, missing
+	 * log id, bad time window).
+	 *
+	 * @param httpServletRequest original request
+	 * @param e                  status exception
+	 * @return MOSIP wrapper with the original status
+	 * @throws IOException if the cached body cannot be parsed
+	 */
+	@ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<ResponseWrapper<ServiceError>> responseStatus(HttpServletRequest httpServletRequest,
+			ResponseStatusException e) throws IOException {
+		ResponseWrapper<ServiceError> responseWrapper = setErrors(httpServletRequest);
+		String message = e.getReason() == null ? e.getMessage() : e.getReason();
+		responseWrapper.getErrors().add(new ServiceError(AuditErrorCode.INVALIDFORMAT.getErrorCode(), message));
+		ExceptionUtils.logRootCause(e);
+		return new ResponseEntity<>(responseWrapper, HttpStatus.valueOf(e.getStatusCode().value()));
 	}
 
 	/**

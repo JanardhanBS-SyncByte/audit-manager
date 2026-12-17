@@ -117,6 +117,8 @@ export class AppComponent implements OnInit, OnDestroy {
   lang: UiLang = 'eng';
   cols: ColDef[] = DEFAULT_COLS.map((c) => ({ ...c }));
   colMenu = false;
+  exportMenu = false;
+  exporting = false;
   logIdParam = '';
   @ViewChild('searchBox') searchBox?: ElementRef<HTMLInputElement>;
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -505,7 +507,14 @@ export class AppComponent implements OnInit, OnDestroy {
 
   toggleColMenu(ev: Event): void {
     ev.stopPropagation();
+    this.exportMenu = false;
     this.colMenu = !this.colMenu;
+  }
+
+  toggleExportMenu(ev: Event): void {
+    ev.stopPropagation();
+    this.colMenu = false;
+    this.exportMenu = !this.exportMenu;
   }
 
   toggleCol(id: string): void {
@@ -628,14 +637,57 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   exportCsv(): void {
+    this.exportMenu = false;
     const cols = this.cols.filter((c) => c.on);
     const header = cols.map((c) => csvCell(this.t(c.labelKey))).join(',');
     const lines = this.events.map((e) => cols.map((c) => csvCell(this.cell(e, c.id))).join(','));
-    this.download(`audits-${this.from}-${this.to}.csv`, [header, ...lines].join('\n'), 'text/csv');
+    this.download(`audits-page-${this.from}-${this.to}.csv`, [header, ...lines].join('\n'), 'text/csv');
   }
 
   exportJson(): void {
-    this.download(`audits-${this.from}-${this.to}.json`, JSON.stringify(this.events, null, 2), 'application/json');
+    this.exportMenu = false;
+    this.download(`audits-page-${this.from}-${this.to}.json`, JSON.stringify(this.events, null, 2), 'application/json');
+  }
+
+  printPdf(): void {
+    this.exportMenu = false;
+    window.print();
+  }
+
+  exportAll(format: 'csv' | 'json' | 'txt'): void {
+    this.exportMenu = false;
+    this.exporting = true;
+    this.error = '';
+    const from = this.toIso(this.from, 'from');
+    const to = this.toIso(this.to, 'to');
+    let url = `${this.apiBase}/audits/export?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&format=${format}`;
+    if (this.eventType.trim()) {
+      url += `&eventType=${encodeURIComponent(this.eventType.trim())}`;
+    }
+    if (this.applicationId.trim()) {
+      url += `&applicationId=${encodeURIComponent(this.applicationId.trim())}`;
+    }
+    if (this.q.trim()) {
+      url += `&q=${encodeURIComponent(this.q.trim())}`;
+    }
+    this.http.get(url, { responseType: 'blob', observe: 'response' }).subscribe({
+      next: (res) => {
+        const blob = res.body;
+        if (blob) {
+          const name = filenameFrom(res.headers.get('Content-Disposition')) || `audits.${format}`;
+          this.downloadBlob(name, blob);
+        }
+        this.exporting = false;
+      },
+      error: (err) => {
+        this.exporting = false;
+        this.error =
+          err.error?.errors?.[0]?.message ||
+          err.error?.message ||
+          err.message ||
+          'Export failed.';
+      }
+    });
   }
 
   typeKind(type: string | undefined): string {
@@ -929,6 +981,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('document:click')
   onDocClick(): void {
     this.colMenu = false;
+    this.exportMenu = false;
   }
 
   private moveRow(delta: number): void {
@@ -1124,7 +1177,10 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   private download(name: string, body: string, type: string): void {
-    const blob = new Blob([body], { type });
+    this.downloadBlob(name, new Blob([body], { type }));
+  }
+
+  private downloadBlob(name: string, blob: Blob): void {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
@@ -1205,6 +1261,18 @@ function parseTs(value: string | number[] | undefined): Date | null {
   }
   const d = new Date(value);
   return Number.isNaN(d.getTime()) ? null : d;
+}
+
+function filenameFrom(header: string | null): string {
+  if (!header) {
+    return '';
+  }
+  const star = /filename\*=UTF-8''([^;]+)/i.exec(header);
+  if (star) {
+    return decodeURIComponent(star[1]);
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(header);
+  return plain ? plain[1] : '';
 }
 
 function csvCell(value: string): string {

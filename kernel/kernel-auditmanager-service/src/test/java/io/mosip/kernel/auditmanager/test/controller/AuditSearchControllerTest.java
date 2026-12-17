@@ -4,11 +4,15 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -93,5 +97,26 @@ public class AuditSearchControllerTest {
 		when(searchService.get("id-1")).thenReturn(dto);
 		mockMvc.perform(get("/audits/id-1")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.response.logId").value("id-1"));
+	}
+
+	@WithUserDetails("reg-processor")
+	@Test
+	public void exportCsv() throws Exception {
+		doAnswer(invocation -> {
+			OutputStream out = invocation.getArgument(0);
+			out.write("log_id\nid-1\n".getBytes(StandardCharsets.UTF_8));
+			return null;
+		}).when(searchService).export(any(OutputStream.class), anyString(), any(LocalDateTime.class),
+				any(LocalDateTime.class), isNull(), isNull(), isNull());
+		mockMvc.perform(get("/audits/export").param("from", "2026-12-01T00:00:00").param("to", "2026-12-02T00:00:00"))
+				.andExpect(status().isOk()).andExpect(header().string("Content-Disposition",
+						org.hamcrest.Matchers.containsString("audits-2026-12-01-2026-12-02.csv")));
+	}
+
+	@WithUserDetails("reg-processor")
+	@Test
+	public void exportBadFormat() throws Exception {
+		mockMvc.perform(get("/audits/export").param("from", "2026-12-01T00:00:00").param("to", "2026-12-02T00:00:00")
+				.param("format", "pdf")).andExpect(status().isBadRequest());
 	}
 }

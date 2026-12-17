@@ -4,7 +4,7 @@
 AuditManagerBootApplication
 ├── controller/
 │   ├── AuditManagerController     POST /audits   FROZEN
-│   └── AuditSearchController      GET /audits/search · /audits/stats · /audits/{logId}
+│   └── AuditSearchController      GET /audits/search · /audits/stats · /audits/export · /audits/{logId}
 ├── service/
 │   ├── AuditManagerServiceImpl    → AuditHandler
 │   └── AuditSearchService         from/to ≤31d · q · page ≤200

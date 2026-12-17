@@ -506,6 +506,26 @@ button.bar-row {
   color: var(--text);
   cursor: pointer;
 }
+.export-menu {
+  min-width: 240px;
+}
+.export-menu button {
+  display: block;
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: start;
+  padding: 8px 4px;
+  font: inherit;
+  text-transform: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.export-menu hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 8px 0;
+}
 .table-search,
 .table-size {
   display: flex;
@@ -842,5 +862,37 @@ dt {
   .btn-outline.small,
   .legend-btn {
     min-height: 44px;
+  }
+}
+@media print {
+  .skip,
+  .toolbar,
+  .filters,
+  .kpis,
+  .chart-card,
+  .app-charts,
+  .grid,
+  .main-footer,
+  .drawer-scrim,
+  .chart-tip,
+  .kbd-hint,
+  .tool-group,
+  .loading-mask {
+    display: none !important;
+  }
+  .dashboard-body {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+  .drawer {
+    position: static !important;
+    width: 100% !important;
+    max-height: none !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  table {
+    min-width: 0 !important;
   }
 }
