@@ -98,13 +98,23 @@
   <section class="grid app-charts">
     <article class="card">
       <h2>Events by application</h2>
-      <p class="muted hint">Click a bar to open that application's events.</p>
-      <svg *ngIf="byApplication.length; else emptyAppChart" viewBox="0 0 800 220" class="chart columns" preserveAspectRatio="xMidYMid meet">
-        <g *ngFor="let col of appColumns()" (click)="filterApp(col.item.name)" class="hit">
+      <p class="muted hint">Hover for the full name. Click a bar to open that application's events.</p>
+      <svg *ngIf="byApplication.length; else emptyAppChart"
+        [attr.viewBox]="byApplication.length > 8 ? '0 0 800 220' : '0 0 800 268'"
+        class="chart columns" preserveAspectRatio="xMidYMid meet"
+        (mouseleave)="hideTip()">
+        <g *ngFor="let col of appColumns()" class="hit"
+          (click)="filterApp(col.item.name)"
+          (mouseenter)="showTip($event, tipText(col.item))"
+          (mousemove)="moveTip($event)">
+          <rect class="hit-area" [attr.x]="col.x" y="4" [attr.width]="col.w" [attr.height]="col.hitH"
+            fill="transparent" />
           <rect [attr.x]="col.x" [attr.y]="col.y" [attr.width]="col.w" [attr.height]="col.h"
             [attr.fill]="col.color" [class.active]="selectedApp?.name === col.item.name" />
-          <text [attr.x]="col.labelX" [attr.y]="col.y - 6" text-anchor="middle" class="col-count">{{ col.item.count }}</text>
-          <text [attr.x]="col.labelX" y="210" text-anchor="middle" class="col-label">{{ col.item.name }}</text>
+          <text *ngIf="col.showLabel" [attr.x]="col.labelX" [attr.y]="col.y - 6" text-anchor="middle" class="col-count">{{ col.item.count }}</text>
+          <text *ngIf="col.showLabel" class="col-label" text-anchor="end"
+            [attr.transform]="'rotate(-48 ' + col.labelX + ' 248)'"
+            [attr.x]="col.labelX" y="248">{{ col.label }}</text>
         </g>
       </svg>
       <ng-template #emptyAppChart><p class="muted">No applications in this range.</p></ng-template>
@@ -112,17 +122,22 @@
     <article class="card donut-card">
       <h2>Share by event type</h2>
       <p class="muted hint">Click a slice to filter the table.</p>
-      <div class="donut-wrap" *ngIf="byEventType.length; else emptyDonut">
+      <div class="donut-wrap" *ngIf="byEventType.length; else emptyDonut" (mouseleave)="hideTip()">
         <svg viewBox="0 0 220 220" class="donut">
           <path *ngFor="let slice of typeDonut()" [attr.d]="slice.d" [attr.fill]="slice.color"
             class="hit" fill-rule="evenodd" (click)="filterType(slice.item.name)"
+            (mouseenter)="showTip($event, tipText(slice.item))"
+            (mousemove)="moveTip($event)"
+            (mouseleave)="hideTip()"
             [class.active]="eventType === slice.item.name">
-            <title>{{ slice.item.name }} · {{ slice.item.count }}</title>
           </path>
         </svg>
         <ul class="legend">
           <li *ngFor="let item of byEventType; let i = index">
-            <button type="button" class="legend-btn" (click)="filterType(item.name)">
+            <button type="button" class="legend-btn" (click)="filterType(item.name)"
+              (mouseenter)="showTip($event, tipText(item))"
+              (mousemove)="moveTip($event)"
+              (mouseleave)="hideTip()">
               <span class="swatch" [style.background]="appColor(i)"></span>
               <span class="bar-label">{{ item.name }}</span>
               <span class="bar-count">{{ item.count }} · {{ typeShare(item.count) }}</span>
@@ -169,7 +184,10 @@
     <article class="card">
       <h2>By module</h2>
       <div class="bars" *ngIf="byModule.length; else emptyModule">
-        <div class="bar-row" *ngFor="let item of byModule">
+        <div class="bar-row" *ngFor="let item of byModule"
+          (mouseenter)="showTip($event, tipText(item))"
+          (mousemove)="moveTip($event)"
+          (mouseleave)="hideTip()">
           <span class="bar-label">{{ item.name }}</span>
           <span class="bar type" [style.width]="barWidth(item.count, byModule)"></span>
           <span class="bar-count">{{ item.count }}</span>
@@ -180,7 +198,10 @@
     <article class="card">
       <h2>By event name</h2>
       <div class="bars" *ngIf="byEventName.length; else emptyName">
-        <div class="bar-row" *ngFor="let item of byEventName">
+        <div class="bar-row" *ngFor="let item of byEventName"
+          (mouseenter)="showTip($event, tipText(item))"
+          (mousemove)="moveTip($event)"
+          (mouseleave)="hideTip()">
           <span class="bar-label">{{ item.name }}</span>
           <span class="bar app" [style.width]="barWidth(item.count, byEventName)"></span>
           <span class="bar-count">{{ item.count }}</span>
@@ -250,6 +271,8 @@
   </section>
   </ng-container>
 </main>
+
+<div class="chart-tip" *ngIf="tip" [style.left.px]="tipX" [style.top.px]="tipY">{{ tip }}</div>
 
 <footer class="main-footer">
   <p>

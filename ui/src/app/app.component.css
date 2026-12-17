@@ -220,8 +220,11 @@ button.nav {
   font-size: 12px;
 }
 .chart.columns {
-  height: 240px;
+  height: 260px;
   overflow: visible;
+}
+.hit-area {
+  pointer-events: all;
 }
 .hit {
   cursor: pointer;
@@ -245,8 +248,22 @@ path.active {
   font-weight: 500;
 }
 .col-label {
-  font-size: 12px;
+  font-size: 10px;
   fill: #4a5a64;
+}
+.chart-tip {
+  position: fixed;
+  z-index: 2000;
+  max-width: min(360px, calc(100vw - 24px));
+  padding: 8px 10px;
+  background: #1c2b32;
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.35;
+  border-radius: 2px;
+  pointer-events: none;
+  word-break: break-word;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 .donut-wrap {
   display: flex;
@@ -299,7 +316,7 @@ h2 {
 }
 .bar-row {
   display: grid;
-  grid-template-columns: 140px 1fr 48px;
+  grid-template-columns: minmax(160px, 42%) 1fr 56px;
   gap: 8px;
   align-items: center;
   margin-bottom: 8px;
@@ -307,9 +324,12 @@ h2 {
   width: 100%;
   border: none;
   background: transparent;
-  padding: 0;
-  cursor: pointer;
+  padding: 4px 0;
+  cursor: default;
   text-align: left;
+}
+button.bar-row {
+  cursor: pointer;
 }
 .app-row {
   grid-template-columns: 14px 120px 1fr 48px;
@@ -384,10 +404,17 @@ th {
   font-weight: 500;
   text-transform: uppercase;
   font-size: 11px;
+  background: #e8f2f5;
+}
+tbody tr:nth-child(odd) {
+  background: #fff;
+}
+tbody tr:nth-child(even) {
+  background: #f3f8fa;
 }
 tr.selected,
 tbody tr:hover {
-  background: #f3fafc;
+  background: #dceef2;
   cursor: pointer;
 }
 .detail {

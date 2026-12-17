@@ -12,7 +12,7 @@ AuditManagerBootApplication
 │   ├── KafkaAuditHandler          @Primary
 │   ├── AuditKafkaProducer         acks=all
 │   └── AuditKafkaWriter           batch INSERT · skip dup log_id
-├── config/                        SwaggerConfig · no Authorize
+├── config/                        SwaggerConfig · LogoutCookieExpiryFilter · no Authorize
 ├── exception/                     ApiExceptionHandler (audit package only)
 └── dto/ constant/
 ```

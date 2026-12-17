@@ -25,6 +25,8 @@ export function isAuthError(
  * Keycloak login on this service: set a UUID `state` cookie, then navigate to
  * `{baseUrl}{login}` + btoa(returnUrl) + `?state=` + uuid.
  */
+const LOGOUT_FLAG = 'mosip.audit.manualLogout';
+
 @Injectable({ providedIn: 'root' })
 export class LoginRedirectService {
   private sent = false;
@@ -53,10 +55,25 @@ export class LoginRedirectService {
     return this.sent;
   }
 
+  /** True after Logout was clicked (Keycloak end-session in progress). */
+  isLoggingOut(): boolean {
+    return sessionStorage.getItem(LOGOUT_FLAG) === '1';
+  }
+
+  beginLogout(): void {
+    sessionStorage.setItem(LOGOUT_FLAG, '1');
+    this.sent = false;
+  }
+
+  clearLogoutFlag(): void {
+    sessionStorage.removeItem(LOGOUT_FLAG);
+  }
+
   logout(url: string): void {
+    this.beginLogout();
     const cfg = this.appConfig.getConfig();
-    const baseUrl = cfg.baseUrl ?? '';
     const logout = cfg.logout ?? 'auditmanager/logout/user';
-    window.location.href = `${baseUrl}${logout}?redirecturi=` + btoa(url);
+    const href = this.appConfig.apiUrl(logout);
+    window.location.assign(`${href}?redirecturi=${encodeURIComponent(btoa(url))}`);
   }
 }
