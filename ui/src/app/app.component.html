@@ -242,7 +242,8 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let e of events" (click)="selectEvent(e)" [class.selected]="selected?.logId === e.logId">
+          <tr *ngFor="let e of events" (click)="selectEvent(e)" [class.selected]="selected?.logId === e.logId"
+            [attr.aria-selected]="selected?.logId === e.logId">
             <td>{{ formatTime(e.logDtimes) }}</td>
             <td>{{ e.eventType }}</td>
             <td>{{ e.eventName }}</td>
