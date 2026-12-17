@@ -10,6 +10,14 @@
   "engines": {
     "node": "^18.19.1 || ^20.11.1 || >=22"
   },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions",
+    "last 2 iOS versions",
+    "last 2 ChromeAndroid versions"
+  ],
   "dependencies": {
     "@angular/common": "^19.2.14",
     "@angular/compiler": "^19.2.14",

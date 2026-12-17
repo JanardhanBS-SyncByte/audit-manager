@@ -733,7 +733,7 @@ export class AppComponent implements OnInit, OnDestroy {
     return name.length > max ? `${name.slice(0, max)}…` : name;
   }
 
-  showTip(ev: MouseEvent, text: string): void {
+  showTip(ev: { clientX: number; clientY: number }, text: string): void {
     this.tip = text;
     this.placeTip(ev);
   }
@@ -1128,21 +1128,29 @@ export class AppComponent implements OnInit, OnDestroy {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = name;
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   private scrollToEvents(): void {
-    setTimeout(() => document.getElementById('events')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(
+      () => document.getElementById('events')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }),
+      50
+    );
   }
 
-  private placeTip(ev: MouseEvent): void {
+  private placeTip(ev: { clientX: number; clientY: number }): void {
     const pad = 14;
-    this.tipX = Math.min(ev.clientX + pad, window.innerWidth - 300);
-    this.tipY = Math.min(ev.clientY + pad, window.innerHeight - 56);
-    if (this.tipX < 8) {
-      this.tipX = 8;
-    }
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    this.tipX = Math.min(Math.max(8, ev.clientX + pad), window.innerWidth - 220);
+    this.tipY = coarse
+      ? Math.max(8, ev.clientY - 48)
+      : Math.min(ev.clientY + pad, window.innerHeight - 56);
   }
 
   private toLocalInput(d: Date): string {

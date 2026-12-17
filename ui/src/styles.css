@@ -2,10 +2,11 @@ html,
 body {
   height: 100%;
   margin: 0;
-  font-family: Roboto, "Helvetica Neue", sans-serif;
+  font-family: Roboto, "Segoe UI", Tahoma, Arial, sans-serif;
   background: #f4f4f4;
   color: #222;
-  -ms-overflow-style: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 body.theme-dark {
   background: #152026;
@@ -13,11 +14,21 @@ body.theme-dark {
 }
 html[dir='rtl'] body,
 body.rtl {
-  font-family: "Noto Sans Arabic", Roboto, "Helvetica Neue", sans-serif;
+  font-family: "Noto Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 * {
   box-sizing: border-box;
 }
+button,
+a,
+summary {
+  -webkit-tap-highlight-color: rgba(255, 64, 129, 0.25);
+  touch-action: manipulation;
+}
 button {
   text-transform: uppercase;
+}
+img {
+  max-width: 100%;
+  height: auto;
 }

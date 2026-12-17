@@ -114,9 +114,11 @@
       <path [attr.d]="chartLine()" class="line"></path>
       <g *ngFor="let p of hourPoints()" class="hit hour-hit"
         (click)="filterHour(p.item)"
+        (pointerdown)="showTip($event, tipText(p.item))"
         (mouseenter)="showTip($event, tipText(p.item))"
         (mousemove)="moveTip($event)">
-        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="5"></circle>
+        <circle class="hit-pad" [attr.cx]="p.x" [attr.cy]="p.y" r="14" fill="transparent"></circle>
+        <circle class="hour-dot" [attr.cx]="p.x" [attr.cy]="p.y" r="5"></circle>
       </g>
     </svg>
     <div class="chart-axis ltr" dir="ltr" *ngIf="byHour.length">
@@ -136,6 +138,7 @@
         (mouseleave)="hideTip()">
         <g *ngFor="let col of appColumns()" class="hit"
           (click)="filterApp(col.item.name)"
+          (pointerdown)="showTip($event, tipText(col.item))"
           (mouseenter)="showTip($event, tipText(col.item))"
           (mousemove)="moveTip($event)">
           <rect class="hit-area" [attr.x]="col.x" y="4" [attr.width]="col.w" [attr.height]="col.hitH"
