@@ -78,6 +78,9 @@ export class AppComponent implements OnInit, OnDestroy {
   loading = false;
   error = '';
   lastRefresh = '';
+  tip = '';
+  tipX = 0;
+  tipY = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private queryTimer: ReturnType<typeof setTimeout> | null = null;
   private sub?: Subscription;
@@ -100,11 +103,18 @@ export class AppComponent implements OnInit, OnDestroy {
       this.authReady = true;
       return;
     }
+    if (this.loginRedirect.isLoggingOut()) {
+      this.authenticated = false;
+      this.authReady = false;
+      this.login();
+      return;
+    }
     const validate = this.appConfig.apiUrl(cfg.validateToken ?? 'auditmanager/authorize/admin/validateToken');
     this.http.get<ValidateBody>(validate).subscribe({
       next: (body) => {
         const user = body.response;
         if (user && typeof user !== 'string') {
+          this.loginRedirect.clearLogoutFlag();
           this.userName = user.name || jwtName(user.token) || user.userId || '';
           this.authenticated = true;
           this.authReady = true;
@@ -112,6 +122,7 @@ export class AppComponent implements OnInit, OnDestroy {
           return;
         }
         if (typeof user === 'string' && user) {
+          this.loginRedirect.clearLogoutFlag();
           this.authenticated = true;
           this.authReady = true;
           this.setRange(24);
@@ -144,13 +155,16 @@ export class AppComponent implements OnInit, OnDestroy {
       this.loginLocal();
       return;
     }
-    if (!this.loginRedirect.redirect(window.location.href)) {
+    this.loginRedirect.clearLogoutFlag();
+    const home = this.uiHome();
+    if (!this.loginRedirect.redirect(home)) {
       this.authReady = true;
       this.error = 'Keycloak login is not configured. Set BASE_URL / baseUrl to the internal API host.';
     }
   }
 
   logout(): void {
+    this.hideTip();
     if (this.appConfig.getConfig().localLogin) {
       document.cookie = 'Authorization=; path=/; max-age=0';
       this.authenticated = false;
@@ -159,7 +173,16 @@ export class AppComponent implements OnInit, OnDestroy {
       this.error = '';
       return;
     }
-    this.loginRedirect.logout(window.location.href);
+    this.authenticated = false;
+    this.userName = '';
+    this.authReady = false;
+    this.loginRedirect.logout(this.uiHome());
+  }
+
+  /** Canonical UI URL listed in `auth.allowed.urls` (no query/hash). */
+  private uiHome(): string {
+    const path = this.appConfig.getConfig().adminUrl || '/audit-manager-ui/';
+    return `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`;
   }
 
   private loginLocal(): void {
@@ -377,23 +400,79 @@ export class AppComponent implements OnInit, OnDestroy {
     return [...map.entries()].map(([name, count]) => ({ name, count }));
   }
 
-  appColumns(): { item: CountItem; x: number; y: number; w: number; h: number; color: string; labelX: number }[] {
+  appColumns(): {
+    item: CountItem;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    color: string;
+    labelX: number;
+    label: string;
+    showLabel: boolean;
+    hitH: number;
+  }[] {
     const items = this.byApplication;
     const w = 800;
-    const h = 220;
-    const padL = 40;
-    const padB = 36;
-    const padT = 16;
-    const gap = 16;
+    const showLabel = items.length <= 8;
+    const h = showLabel ? 268 : 220;
+    const padL = 28;
+    const padB = showLabel ? 88 : 28;
+    const padT = 28;
     const n = Math.max(items.length, 1);
-    const barW = Math.min(80, (w - padL - 16 - gap * (n - 1)) / n);
+    const gap = n > 10 ? 6 : n > 6 ? 10 : 16;
+    const barW = Math.min(56, Math.max(14, (w - padL - 16 - gap * (n - 1)) / n));
     const max = this.maxCount(items);
     const plotH = h - padT - padB;
     return items.map((item, i) => {
       const bh = Math.max(4, (item.count / max) * plotH);
       const x = padL + i * (barW + gap);
-      return { item, x, y: padT + plotH - bh, w: barW, h: bh, color: this.appColor(i), labelX: x + barW / 2 };
+      return {
+        item,
+        x,
+        y: padT + plotH - bh,
+        w: barW,
+        h: bh,
+        color: this.appColor(i),
+        labelX: x + barW / 2,
+        label: this.shortLabel(item.name, n),
+        showLabel,
+        hitH: plotH + padB
+      };
     });
+  }
+
+  shortLabel(name: string, barCount: number): string {
+    const max = barCount > 8 ? 6 : barCount > 5 ? 8 : 12;
+    return name.length > max ? `${name.slice(0, max)}…` : name;
+  }
+
+  showTip(ev: MouseEvent, text: string): void {
+    this.tip = text;
+    this.placeTip(ev);
+  }
+
+  moveTip(ev: MouseEvent): void {
+    if (this.tip) {
+      this.placeTip(ev);
+    }
+  }
+
+  hideTip(): void {
+    this.tip = '';
+  }
+
+  tipText(item: CountItem): string {
+    return `${item.name} · ${item.count}`;
+  }
+
+  private placeTip(ev: MouseEvent): void {
+    const pad = 14;
+    this.tipX = Math.min(ev.clientX + pad, window.innerWidth - 300);
+    this.tipY = Math.min(ev.clientY + pad, window.innerHeight - 56);
+    if (this.tipX < 8) {
+      this.tipX = 8;
+    }
   }
 
   typeDonut(): { d: string; color: string; item: CountItem }[] {
