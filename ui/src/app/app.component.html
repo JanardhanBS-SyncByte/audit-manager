@@ -40,10 +40,10 @@
       <input type="datetime-local" step="1" [(ngModel)]="to" />
     </label>
     <label>Event type
-      <input type="text" [(ngModel)]="eventType" placeholder="USER / SYSTEM" />
+      <input type="text" [(ngModel)]="eventType" maxlength="64" placeholder="USER / SYSTEM" />
     </label>
     <label>Application
-      <input type="text" [(ngModel)]="applicationId" placeholder="app id" />
+      <input type="text" [(ngModel)]="applicationId" maxlength="64" placeholder="app id" />
     </label>
     <label>Refresh
       <select [(ngModel)]="refreshSec" (ngModelChange)="onRefreshChange()">
@@ -195,7 +195,7 @@
       <h2>Latest events <span *ngIf="applicationId">· {{ applicationId }}</span></h2>
       <span class="spacer"></span>
       <label class="table-search">Search
-        <input type="search" [(ngModel)]="q" (ngModelChange)="onQueryInput()" (keyup.enter)="applyQuery()"
+        <input type="search" [(ngModel)]="q" maxlength="64" (ngModelChange)="onQueryInput()" (keyup.enter)="applyQuery()"
           placeholder="event, app, user, host…" />
       </label>
       <label class="table-size">Rows

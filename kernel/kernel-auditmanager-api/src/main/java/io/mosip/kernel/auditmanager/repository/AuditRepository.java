@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -18,7 +19,7 @@ import io.mosip.kernel.auditmanager.entity.Audit;
  * @author Dharmesh Khandelwal
  * @since 1.0.0
  */
-public interface AuditRepository extends JpaRepository<Audit, String> {
+public interface AuditRepository extends JpaRepository<Audit, String>, JpaSpecificationExecutor<Audit> {
 
 	/**
 	 * Page of events in {@code [from, to]} newest first.
@@ -56,47 +57,20 @@ public interface AuditRepository extends JpaRepository<Audit, String> {
 
 	/**
 	 * Paged events in {@code [from, to]} with optional type, app, and free-text
-	 * {@code q} ({@code %term%} on name, type, app, module, user, host, description).
+	 * {@code q}. Uses {@link AuditSearchSpec} (JPA Criteria, any dialect).
 	 *
 	 * @param from          inclusive lower bound
 	 * @param to            upper bound
-	 * @param eventType     exact type or {@code null}
-	 * @param applicationId exact app id or {@code null}
+	 * @param eventType     lowercase type or {@code null}
+	 * @param applicationId lowercase app id or {@code null}
 	 * @param q             lowercase {@code %term%} or {@code null}
-	 * @param pageable      page
-	 * @return matching page newest first
+	 * @param pageable      page (caller supplies {@code createdAt} desc sort)
+	 * @return matching page
 	 */
-	@Query(value = """
-			select a from Audit a
-			where a.createdAt between :from and :to
-			and (:eventType is null or lower(a.eventType) = lower(:eventType))
-			and (:applicationId is null or lower(a.applicationId) = lower(:applicationId))
-			and (:q is null or lower(a.eventId) like :q or lower(a.eventName) like :q
-				or lower(a.eventType) like :q or lower(a.applicationId) like :q
-				or lower(coalesce(a.applicationName, '')) like :q
-				or lower(coalesce(a.moduleName, '')) like :q
-				or lower(coalesce(a.moduleId, '')) like :q
-				or lower(a.sessionUserId) like :q or lower(coalesce(a.sessionUserName, '')) like :q
-				or lower(a.createdBy) like :q or lower(a.hostName) like :q
-				or lower(coalesce(a.description, '')) like :q)
-			order by a.createdAt desc
-			""", countQuery = """
-			select count(a) from Audit a
-			where a.createdAt between :from and :to
-			and (:eventType is null or lower(a.eventType) = lower(:eventType))
-			and (:applicationId is null or lower(a.applicationId) = lower(:applicationId))
-			and (:q is null or lower(a.eventId) like :q or lower(a.eventName) like :q
-				or lower(a.eventType) like :q or lower(a.applicationId) like :q
-				or lower(coalesce(a.applicationName, '')) like :q
-				or lower(coalesce(a.moduleName, '')) like :q
-				or lower(coalesce(a.moduleId, '')) like :q
-				or lower(a.sessionUserId) like :q or lower(coalesce(a.sessionUserName, '')) like :q
-				or lower(a.createdBy) like :q or lower(a.hostName) like :q
-				or lower(coalesce(a.description, '')) like :q)
-			""")
-	Page<Audit> searchPage(@Param("from") LocalDateTime from, @Param("to") LocalDateTime to,
-			@Param("eventType") String eventType, @Param("applicationId") String applicationId,
-			@Param("q") String q, Pageable pageable);
+	default Page<Audit> searchPage(LocalDateTime from, LocalDateTime to, String eventType, String applicationId,
+			String q, Pageable pageable) {
+		return findAll(AuditSearchSpec.of(from, to, eventType, applicationId, q), pageable);
+	}
 
 	/**
 	 * Counts grouped by {@code event_type} for the dashboard.

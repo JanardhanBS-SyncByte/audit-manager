@@ -3,10 +3,10 @@
 ```
 io.mosip.kernel.auditmanager
 ├── entity/        Audit · BaseAudit          app_audit_log · log_id · log_dtimes
-├── repository/    AuditRepository            search/stats on log_dtimes
+├── repository/    AuditRepository · AuditSearchSpec   Criteria search (any dialect) · stats JPQL
 ├── request/       AuditRequestDto            Jackson2 @JsonFormat UTC .SSS'Z'
 ├── builder/       AuditRequestBuilder
-├── util/          AuditUtils                 KER-AUD-001/002
+├── util/          AuditUtils KER-AUD-001/002 · AuditSearchText NFC/LIKE-escape
 ├── impl/          AuditHandlerImpl           validate → save
 ├── config/        AuditConfig                no Boot repackage
 └── constant/      AuditErrorCodes
