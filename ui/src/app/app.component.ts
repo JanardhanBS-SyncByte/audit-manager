@@ -287,6 +287,26 @@ export class AppComponent implements OnInit, OnDestroy {
     return value == null || String(value).trim() === '' ? '—' : String(value);
   }
 
+  /**
+   * MOSIP callers (regproc, batch, adapters) POST {@code sessionUserId=UnknownSessionId}
+   * when there is no HTTP user. Prefer name, then a real id, then {@code cr_by}.
+   */
+  userLabel(event: AuditEvent): string {
+    const name = event.sessionUserName?.trim();
+    if (name) {
+      return name;
+    }
+    const session = event.sessionUserId?.trim();
+    if (session && !isUnknownSession(session)) {
+      return session;
+    }
+    const created = event.createdBy?.trim();
+    if (created && !isUnknownSession(created)) {
+      return created;
+    }
+    return '—';
+  }
+
   filterType(name: string): void {
     this.eventType = name === 'unknown' ? '' : name;
     this.page = 0;
@@ -610,6 +630,11 @@ export class AppComponent implements OnInit, OnDestroy {
       this.queryTimer = null;
     }
   }
+}
+
+function isUnknownSession(value: string): boolean {
+  const v = value.trim().toLowerCase();
+  return v === 'unknownsessionid' || v === 'unknown';
 }
 
 function jwtName(token: string | undefined): string {
